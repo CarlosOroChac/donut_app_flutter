@@ -1,3 +1,4 @@
+// shopping_cart_screen.dart
 // This file defines the UI for the shopping cart screen.
 // It displays a list of products in the cart, the total price,
 // and allows users to remove items.
@@ -13,7 +14,7 @@ class ShoppingCartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-     // Consumer widget rebuilds the UI when the cart state changes.
+    // Consumer widget rebuilds the UI when the cart state changes.
     return Consumer<CartProvider>(
       builder: (context, cart, child) {
         return Scaffold(
@@ -34,14 +35,14 @@ class ShoppingCartScreen extends StatelessWidget {
                 )
               : Column(
                   children: [
-                     // ListView.builder efficiently creates the list of cart items.
+                    // ListView.builder efficiently creates the list of cart items.
                     Expanded(
                       child: ListView.builder(
                         itemCount: cart.items.length,
                         itemBuilder: (context, index) {
                           final Product item = cart.items[index];
                           
-                           // ListTile displays each cart item's details.
+                          // ListTile displays each cart item's details.
                           return ListTile(
                             leading: Image.asset(
                               item.imagePath,
@@ -59,7 +60,7 @@ class ShoppingCartScreen extends StatelessWidget {
                             trailing: IconButton(
                               icon: Icon(Icons.delete, color: Colors.red[300]),
                               onPressed: () {
-                                 //item details and remove button
+                                //item details and remove button
                                 cart.remove(item);
                               },
                             ),
@@ -68,10 +69,11 @@ class ShoppingCartScreen extends StatelessWidget {
                       ),
                     ),
 
-                      // Displays the total price and a payment button.
+                    // Displays the total price and a payment button.
                     const Divider(height: 1),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0, vertical: 20.0),
                       child: Column(
                         children: [
                           Row(
@@ -98,10 +100,32 @@ class ShoppingCartScreen extends StatelessWidget {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () {
-                               //Payment logic
+                                // 1. Show a success dialog.
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return AlertDialog(
+                                      title: const Text('Payment Successful'),
+                                      content: const Text('Thank you for your purchase!'),
+                                      actions: <Widget>[
+                                        TextButton(
+                                          child: const Text('OK'),
+                                          onPressed: () {
+                                            // Close the dialog.
+                                            Navigator.of(context).pop();
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+
+                                // 2. Clear the cart using the provider.
+                                Provider.of<CartProvider>(context, listen: false).clear();
                               },
                               style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -109,7 +133,8 @@ class ShoppingCartScreen extends StatelessWidget {
                               ),
                               child: const Text(
                                 'Pay now',
-                                style: TextStyle(fontSize: 18, color: Colors.white),
+                                style: TextStyle(
+                                    fontSize: 18, color: Colors.white),
                               ),
                             ),
                           ),
